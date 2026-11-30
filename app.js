@@ -2294,7 +2294,8 @@ function parseCode(raw) {
 
     // display (1 char)
     const dispChunk = raw.slice(pos, pos + 1); pos += 1;
-    const dispOpts  = (fam.parameters.find(p => p.id === 'display')?.getDynamicOptions?.(newParams)) || [];
+    const dispParam = fam.parameters.find(p => p.id === 'display');
+    const dispOpts  = dispParam?.getDynamicOptions?.(newParams) || dispParam?.options || [];
     const dispFound = dispOpts.find(o => o.code.toUpperCase() === dispChunk);
     if (dispFound) newParams.display = dispFound.code;
     else errors.push('Display: "' + dispChunk + '" não reconhecido');
@@ -2305,9 +2306,8 @@ function parseCode(raw) {
     if (isNaN(nnn)) {
       errors.push('Sequencial "' + nnnStr + '" inválido');
     } else {
-      const isAco = newParams.designacao === '40' || newParams.designacao === '60';
-      const lookup = isAco ? DIAF_LOOKUP_ACO : DIAF_LOOKUP_ALU;
-      const entry  = Object.entries(lookup).find(([, v]) => v === nnn);
+      // Tabela única (alumínio 1-189 + aço 190-201) — mesma usada no buildCode
+      const entry  = Object.entries(DIAF_LOOKUP_ALU).find(([, v]) => v === nnn);
       if (entry) {
         const parts    = entry[0].split('|');
         newParams.entrada = parts[0] || '';
